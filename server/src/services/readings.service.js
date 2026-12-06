@@ -138,9 +138,11 @@ async function deleteReading(userId, readingId) {
 }
 
 module.exports = {
+  formatReading,
   createReading,
   listReadings,
   getReadingById,
   updateReading,
   deleteReading,
 };
+

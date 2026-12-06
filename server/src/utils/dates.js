@@ -50,10 +50,42 @@ function isFutureDate(dateString) {
   return dateString > getTodayDateString();
 }
 
+function getDailyRange(dateString) {
+  return { from: dateString, to: dateString };
+}
+
+function getMonthToDateRange(dateString) {
+  const [year, month] = dateString.split('-');
+  return { from: `${year}-${month}-01`, to: dateString };
+}
+
+/**
+ * Returns the full previous calendar month range relative to dateString.
+ * Handles January -> December of the previous year.
+ */
+function getPreviousMonthRange(dateString) {
+  const [year, month] = dateString.split('-').map(Number);
+  const prevYear = month === 1 ? year - 1 : year;
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const lastDay = new Date(Date.UTC(prevYear, prevMonth, 0)).getUTCDate();
+
+  const mm = String(prevMonth).padStart(2, '0');
+  const dd = String(lastDay).padStart(2, '0');
+
+  return {
+    from: `${prevYear}-${mm}-01`,
+    to: `${prevYear}-${mm}-${dd}`,
+  };
+}
+
 module.exports = {
   isValidDateString,
   toUtcDate,
   formatDateOnly,
   getTodayDateString,
   isFutureDate,
+  getDailyRange,
+  getMonthToDateRange,
+  getPreviousMonthRange,
 };
+
