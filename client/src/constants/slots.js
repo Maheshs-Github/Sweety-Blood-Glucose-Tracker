@@ -8,3 +8,4 @@ export const SLOT_OPTIONS = [
 export const SLOT_LABELS = Object.fromEntries(
   SLOT_OPTIONS.map((opt) => [opt.value, opt.label])
 );
+

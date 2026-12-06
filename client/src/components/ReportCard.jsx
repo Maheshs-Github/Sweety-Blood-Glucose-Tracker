@@ -48,3 +48,4 @@ export default function ReportCard({ title, subtitle, report }) {
     </article>
   );
 }
+

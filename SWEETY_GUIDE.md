@@ -69,21 +69,21 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 
 ## 2. Current status (UPDATE THIS EVERY SESSION)
 
-- **Last updated:** 2026-12-06 (guide created, no code yet)
-- **Current phase:** Phase 0 (not started)
-- **Next action:** Create the Neon database, create the GitHub repo, start Phase 0.
+- **Last updated:** 2026-12-06 (Phase 7 completed)
+- **Current phase:** Phase 7 complete -> ready for Phase 8 (README, .env.example, screenshots/recording)
+- **Next action:** Start Phase 8: write `README.md`, verify `.env.example` files, test full-stack app in browser, record demo video/screenshots, and push when ready.
 - **Known blockers:** none
-- **Last AI used:** Claude
+- **Last AI used:** Antigravity (Gemini)
 
 ### Progress tracker
-- [ ] Phase 0: Setup (repo, Neon DB, folders, env)
-- [ ] Phase 1: Database schema (Prisma)
-- [ ] Phase 2: Auth API (register, login, JWT middleware)
-- [ ] Phase 3: Readings API + validation
-- [ ] Phase 4: Reports API
-- [ ] Phase 5: Backend tests
-- [ ] Phase 6: Seed script
-- [ ] Phase 7: React frontend (auth, readings, reports)
+- [x] Phase 0: Setup (repo, Neon DB, folders, env)
+- [x] Phase 1: Database schema (Prisma)
+- [x] Phase 2: Auth API (register, login, JWT middleware)
+- [x] Phase 3: Readings API + validation
+- [x] Phase 4: Reports API
+- [x] Phase 5: Backend tests
+- [x] Phase 6: Seed script
+- [x] Phase 7: React frontend (auth, readings, reports)
 - [ ] Phase 8: README, .env.example, screenshots/recording
 - [ ] Bonus 1: Pagination
 - [ ] Bonus 2: Charts
@@ -385,11 +385,19 @@ npm run dev
 
 | Date | Symptom | Cause | Fix |
 |---|---|---|---|
-| | | | |
+| 2026-12-06 | `new PrismaClient()` throws `A driver adapter is required to connect to your database` | Prisma `7.10.1` removed the built-in Rust query engine and moved `datasource.url` out of `schema.prisma` into `prisma.config.ts` | Adapted `schema.prisma` (omitted `url`), kept `prisma.config.ts` for CLI/migrations, and noted `@prisma/adapter-pg` + `pg` for Phase 2 |
 
 ## 10. Decisions and assumptions (these also go into README Notes)
 
 - 2026-12-06: JavaScript + Prisma + Neon-hosted PostgreSQL (single URL, chosen because user is used to MongoDB Atlas).
+- 2026-12-06: Installed Prisma is `7.10.1`, which uses `server/prisma.config.ts` for `datasource.url` instead of `url = env("DATABASE_URL")` inside `server/prisma/schema.prisma`. Kept `provider = "prisma-client-js"` in `schema.prisma` so `require('@prisma/client')` works in CommonJS; installed `@prisma/adapter-pg` + `pg` and passed `new PrismaPg({ connectionString })` to `new PrismaClient({ adapter })` in `server/src/config/prisma.js`.
+- 2026-12-06: `GET /api/auth/me` returns `{ user }` (matching `{ user, token }` on register/login) and excludes `passwordHash`. Error responses follow `{ error: { message, field? } }`.
+- 2026-12-06: On `POST /api/readings`, the max-4-per-day check (`400`) runs before the duplicate-slot check (`409`) because there are only 4 enum slots — otherwise a 5th reading on a full day would always be shadowed by duplicate-slot. Reading responses return `date` as `YYYY-MM-DD` and include `slotLabel`. Added `GET /api/readings/:id` alongside list/create/update/delete.
+- 2026-12-06: Report endpoints default `?date=` to today's server date (`YYYY-MM-DD`) when omitted, validate `?date=` format if provided, and return `readings: []` for empty daily reports alongside `count: 0, highest: null, lowest: null, average: null`.
+- 2026-12-06: Workflow preference — create local commits per phase, and never run `git push` unless explicitly requested by the user.
+- 2026-12-06: Backend Jest tests (`jest --runInBand`, 20s timeout in `server/jest.config.js`) reset `Reading` and `User` tables in `beforeEach` against `DATABASE_URL` so every test starts clean; re-run `npx prisma db seed` after `npm test` if you want demo data back.
+- 2026-12-06: Prisma 7 configures `npx prisma db seed` via `migrations.seed` in `server/prisma.config.ts` instead of `"prisma": { "seed": ... }` in `package.json`. Seed script generates 35 readings relative to today across the previous month and current month up to today (with 3 readings on today so 1 slot remains free to test creating a reading).
+- 2026-12-06: React client (`client/`) uses plain CSS (`index.css`), checks only empty required fields on the client (`noValidate` on `ReadingForm`) so range/integer/future/duplicate errors come directly from the server, and ignores `401` auto-logout on `/auth/login` and `/auth/register` so login errors render properly.
 - Assumption: "today" is the server's date; documented in README.
 - Assumption: Monthly report = whole previous month relative to the selected date.
 - Assumption: values must be integers (no decimals).
@@ -398,3 +406,10 @@ npm run dev
 ## 11. Session log (append one line per session)
 
 - 2026-12-06 (Claude): created this guide. Nothing coded yet.
+- 2026-12-06 (Antigravity / Gemini): finished Phase 0 (`server/.env`, `server/.env.example`, verified `.env` git-ignored, committed & pushed `chore: initial project setup`), adapted `server/prisma/schema.prisma` for Prisma 7.10.1, ran initial migration `20261206091608_init` on Neon, and committed `feat(db): add user and reading schema`.
+- 2026-12-06 (Antigravity / Gemini): finished Phase 2 — installed `@prisma/adapter-pg` & `pg`, set up Express `app.js`/`server.js`, `env.js`, `prisma.js`, `AppError`, `errorHandler`, `requireAuth` middleware, and `/api/auth/{register,login,me}`; verified all auth flows against Neon with supertest and committed `feat(auth): register, login and JWT middleware`.
+- 2026-12-06 (Antigravity / Gemini): finished Phase 3 — added `constants/slots.js`, `utils/dates.js`, `validators/reading.validator.js`, `services/readings.service.js`, `controllers/readings.controller.js`, and `routes/readings.routes.js`; verified all validation rules, 4/day & duplicate-slot checks, edit/delete, and user isolation against Neon; committed `feat(readings): validation rules` and `feat(readings): create, list, update and delete`.
+- 2026-12-06 (Antigravity / Gemini): finished Phase 4 — added date range helpers in `utils/dates.js`, `services/reports.service.js`, `controllers/reports.controller.js`, and `routes/reports.routes.js`; verified daily, month-to-date, monthly (including Jan -> Dec prev year), empty ranges, and user isolation against Neon; committed `feat(reports): daily, month-to-date and monthly` locally (not pushed).
+- 2026-12-06 (Antigravity / Gemini): finished Phase 5 — added `server/jest.config.js` and `server/tests/{helpers,auth,readings,reports}.test.js`; `npm test` passed (3 suites, 13 tests); committed `test: auth, validation and reports` locally (not pushed).
+- 2026-12-06 (Antigravity / Gemini): finished Phase 6 — added re-runnable `server/prisma/seed.js` (`demo@sweety.com` / `Demo@1234`, 35 readings), configured `migrations.seed` in `server/prisma.config.ts` and `npm run seed` in `server/package.json`, ran `npx prisma db seed` twice to verify idempotency, and committed `feat: seed script with demo data` locally (not pushed).
+- 2026-12-06 (Antigravity / Gemini): finished Phase 7 — scaffolded Vite + React client (`axios`, `react-router-dom`), added `api/client.js`, `AuthContext`, `ProtectedRoute`, `Navbar`, `Login`/`Register`, `Dashboard` (`ReadingForm` + `ReadingList`), and `Reports` (`ReportCard`); verified production build (`npm run build`) and committed `feat(client): auth pages`, `feat(client): reading form`, and `feat(client): reports page` locally (not pushed).

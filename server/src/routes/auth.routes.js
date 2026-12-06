@@ -9,3 +9,4 @@ router.post('/login', authController.login);
 router.get('/me', requireAuth, authController.me);
 
 module.exports = router;
+

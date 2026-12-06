@@ -13,3 +13,4 @@ router.put('/:id', readingsController.update);
 router.delete('/:id', readingsController.remove);
 
 module.exports = router;
+

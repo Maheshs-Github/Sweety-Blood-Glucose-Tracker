@@ -47,7 +47,7 @@ a:hover {
 .navbar-inner {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0.85rem 1.25rem;
+  padding: 0.4rem 1.25rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
@@ -59,18 +59,37 @@ a:hover {
   gap: 0.5rem;
   font-weight: 700;
   font-size: 1.15rem;
-  color: var(--text);
+  /* color: var(--text); */
+  background-color: white;
 }
 
 .brand:hover {
   text-decoration: none;
 }
 
-.brand-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--primary);
+.brand-logo {
+  height: 64px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  background-color: white;
+}
+
+.auth-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.auth-logo {
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .nav-links {
@@ -177,6 +196,7 @@ a:hover {
 }
 
 @media (max-width: 820px) {
+
   .dashboard-grid,
   .reports-grid {
     grid-template-columns: 1fr;

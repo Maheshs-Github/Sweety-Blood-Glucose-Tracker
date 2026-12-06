@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../api/client';
+import sweetyLogo from '../assets/sweety.webp';
 
 export default function Login() {
   const { token, login } = useAuth();
@@ -49,6 +50,9 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
+        <div className="auth-brand">
+          <img src={sweetyLogo} alt="Sweety" className="auth-logo" />
+        </div>
         <h1>Sign in to Sweety</h1>
         <p className="subtitle">Track your daily blood glucose readings and reports.</p>
 
@@ -102,3 +106,4 @@ export default function Login() {
     </div>
   );
 }
+

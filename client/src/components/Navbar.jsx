@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import sweetyLogo from '../assets/sweety.webp';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -13,9 +14,8 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <NavLink to="/" className="brand">
-          <span className="brand-dot" aria-hidden="true" />
-          Sweety
+        <NavLink to="/" className="brand" aria-label="Sweety home">
+          <img src={sweetyLogo} alt="Sweety" className="brand-logo" />
         </NavLink>
 
         <nav className="nav-links" aria-label="Main navigation">
@@ -44,3 +44,4 @@ export default function Navbar() {
     </header>
   );
 }
+

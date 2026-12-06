@@ -45,3 +45,4 @@ export function getErrorMessage(err, fallback = 'Something went wrong. Please tr
 }
 
 export default api;
+

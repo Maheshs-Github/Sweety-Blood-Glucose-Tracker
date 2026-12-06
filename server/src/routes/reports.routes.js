@@ -11,3 +11,4 @@ router.get('/month-to-date', reportsController.monthToDate);
 router.get('/monthly', reportsController.monthly);
 
 module.exports = router;
+
