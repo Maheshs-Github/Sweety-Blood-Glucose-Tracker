@@ -2,6 +2,7 @@ const readingsService = require('../services/readings.service');
 const {
   validateReadingInput,
   validateDateQuery,
+  parsePaginationQuery,
   parseReadingId,
 } = require('../validators/reading.validator');
 
@@ -13,8 +14,13 @@ async function create(req, res) {
 
 async function list(req, res) {
   const dateString = validateDateQuery(req.query.date);
-  const readings = await readingsService.listReadings(req.userId, dateString);
-  res.status(200).json({ readings });
+  const { page, limit } = parsePaginationQuery(req.query);
+  const result = await readingsService.listReadings(req.userId, {
+    dateString,
+    page,
+    limit,
+  });
+  res.status(200).json(result);
 }
 
 async function getOne(req, res) {

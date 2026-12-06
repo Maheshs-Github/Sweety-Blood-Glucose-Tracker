@@ -86,6 +86,32 @@ function validateDateQuery(rawDate) {
   return result.data;
 }
 
+function parsePositiveIntQuery(raw, fieldName) {
+  if (typeof raw !== 'string' || !/^\d+$/.test(raw)) {
+    throw new AppError(`Invalid ${fieldName} parameter.`, 400, fieldName);
+  }
+  const num = Number(raw);
+  if (!Number.isSafeInteger(num) || num < 1) {
+    throw new AppError(`Invalid ${fieldName} parameter.`, 400, fieldName);
+  }
+  return num;
+}
+
+function parsePaginationQuery(query = {}) {
+  const page =
+    query.page !== undefined && query.page !== ''
+      ? parsePositiveIntQuery(query.page, 'page')
+      : 1;
+
+  const rawLimit =
+    query.limit !== undefined && query.limit !== ''
+      ? parsePositiveIntQuery(query.limit, 'limit')
+      : 20;
+
+  const limit = Math.min(rawLimit, 100);
+  return { page, limit };
+}
+
 function parseReadingId(rawId) {
   if (typeof rawId !== 'string' || !/^\d+$/.test(rawId)) {
     throw new AppError('Invalid reading id.', 400);
@@ -100,6 +126,7 @@ function parseReadingId(rawId) {
 module.exports = {
   validateReadingInput,
   validateDateQuery,
+  parsePaginationQuery,
   parseReadingId,
 };
 

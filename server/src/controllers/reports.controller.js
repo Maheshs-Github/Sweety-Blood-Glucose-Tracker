@@ -14,13 +14,23 @@ async function daily(req, res) {
 
 async function monthToDate(req, res) {
   const dateString = resolveTargetDate(req.query.date);
-  const report = await reportsService.getMonthToDateReport(req.userId, dateString);
+  const includeReadings = req.query.includeReadings === 'true';
+  const report = await reportsService.getMonthToDateReport(
+    req.userId,
+    dateString,
+    includeReadings
+  );
   res.status(200).json(report);
 }
 
 async function monthly(req, res) {
   const dateString = resolveTargetDate(req.query.date);
-  const report = await reportsService.getMonthlyReport(req.userId, dateString);
+  const includeReadings = req.query.includeReadings === 'true';
+  const report = await reportsService.getMonthlyReport(
+    req.userId,
+    dateString,
+    includeReadings
+  );
   res.status(200).json(report);
 }
 

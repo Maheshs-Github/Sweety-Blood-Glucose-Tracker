@@ -109,7 +109,8 @@ describe('Readings API & Validation', () => {
       .get('/api/readings')
       .set('Authorization', `Bearer ${tokenB}`);
     expect(listB.status).toBe(200);
-    expect(listB.body.readings).toEqual([]);
+    expect(listB.body.data).toEqual([]);
+    expect(listB.body.total).toBe(0);
 
     const getB = await request(app)
       .get(`/api/readings/${readingId}`)
@@ -126,6 +127,60 @@ describe('Readings API & Validation', () => {
       .delete(`/api/readings/${readingId}`)
       .set('Authorization', `Bearer ${tokenB}`);
     expect(delB.status).toBe(404);
+  });
+
+  it('paginates GET /api/readings with page and limit (default 1/20, max 100)', async () => {
+    const yesterday = shiftDateString(today, -1);
+    const entries = [
+      { date: today, slot: 'MORNING_FASTING', value: 95 },
+      { date: today, slot: 'AFTER_BREAKFAST', value: 130 },
+      { date: today, slot: 'AFTER_LUNCH', value: 142 },
+      { date: yesterday, slot: 'MORNING_FASTING', value: 91 },
+      { date: yesterday, slot: 'AFTER_DINNER', value: 150 },
+    ];
+    for (const entry of entries) {
+      const created = await request(app)
+        .post('/api/readings')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send(entry);
+      expect(created.status).toBe(201);
+    }
+
+    const defaultRes = await request(app)
+      .get('/api/readings')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(defaultRes.status).toBe(200);
+    expect(defaultRes.body.data).toHaveLength(5);
+    expect(defaultRes.body.page).toBe(1);
+    expect(defaultRes.body.limit).toBe(20);
+    expect(defaultRes.body.total).toBe(5);
+    expect(defaultRes.body.totalPages).toBe(1);
+
+    const page1 = await request(app)
+      .get('/api/readings?page=1&limit=2')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(page1.status).toBe(200);
+    expect(page1.body.data).toHaveLength(2);
+    expect(page1.body.total).toBe(5);
+    expect(page1.body.totalPages).toBe(3);
+
+    const page3 = await request(app)
+      .get('/api/readings?page=3&limit=2')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(page3.status).toBe(200);
+    expect(page3.body.data).toHaveLength(1);
+    expect(page3.body.page).toBe(3);
+
+    const maxClamped = await request(app)
+      .get('/api/readings?limit=250')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(maxClamped.status).toBe(200);
+    expect(maxClamped.body.limit).toBe(100);
+
+    const badPage = await request(app)
+      .get('/api/readings?page=0')
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(badPage.status).toBe(400);
   });
 });
 

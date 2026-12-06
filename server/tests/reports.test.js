@@ -113,6 +113,17 @@ describe('Reports API', () => {
       lowest: 140,
       average: 140,
     });
+
+    const withReadings = await request(app)
+      .get('/api/reports/monthly?date=2026-01-15&includeReadings=true')
+      .set('Authorization', `Bearer ${token}`);
+
+    expect(withReadings.status).toBe(200);
+    expect(withReadings.body.readings).toHaveLength(2);
+    expect(withReadings.body.readings.map((r) => r.date)).toEqual([
+      '2025-12-05',
+      '2025-12-28',
+    ]);
   });
 });
 

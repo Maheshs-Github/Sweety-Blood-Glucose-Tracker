@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../api/client';
 import { formatReadableDate, getTodayDateString } from '../utils/dates';
 import ReportCard from '../components/ReportCard';
+import GlucoseChart from '../components/GlucoseChart';
 
 export default function Reports() {
   const today = getTodayDateString();
   const [selectedDate, setSelectedDate] = useState(today);
+  const [chartPeriod, setChartPeriod] = useState('month-to-date');
   const [daily, setDaily] = useState(null);
   const [monthToDate, setMonthToDate] = useState(null);
   const [monthly, setMonthly] = useState(null);
@@ -19,8 +21,12 @@ export default function Reports() {
 
     Promise.all([
       api.get('/reports/daily', { params: { date: selectedDate } }),
-      api.get('/reports/month-to-date', { params: { date: selectedDate } }),
-      api.get('/reports/monthly', { params: { date: selectedDate } }),
+      api.get('/reports/month-to-date', {
+        params: { date: selectedDate, includeReadings: 'true' },
+      }),
+      api.get('/reports/monthly', {
+        params: { date: selectedDate, includeReadings: 'true' },
+      }),
     ])
       .then(([dailyRes, mtdRes, monthlyRes]) => {
         if (!active) return;
@@ -86,6 +92,15 @@ export default function Reports() {
               report={monthly}
             />
           </div>
+
+          <GlucoseChart
+            period={chartPeriod}
+            onPeriodChange={setChartPeriod}
+            range={chartPeriod === 'monthly' ? monthly?.range : monthToDate?.range}
+            readings={
+              chartPeriod === 'monthly' ? monthly?.readings : monthToDate?.readings
+            }
+          />
 
           <section className="card daily-breakdown">
             <div className="card-header">

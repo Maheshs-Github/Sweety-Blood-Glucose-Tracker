@@ -46,18 +46,33 @@ async function createReading(userId, { date, slot, value }) {
   return formatReading(created);
 }
 
-async function listReadings(userId, dateString = null) {
+async function listReadings(userId, { dateString = null, page = 1, limit = 20 } = {}) {
   const where = { userId };
   if (dateString) {
     where.date = toUtcDate(dateString);
   }
 
-  const readings = await prisma.reading.findMany({
-    where,
-    orderBy: [{ date: 'desc' }, { slot: 'asc' }],
-  });
+  const skip = (page - 1) * limit;
 
-  return readings.map(formatReading);
+  const [readings, total] = await Promise.all([
+    prisma.reading.findMany({
+      where,
+      orderBy: [{ date: 'desc' }, { slot: 'asc' }],
+      skip,
+      take: limit,
+    }),
+    prisma.reading.count({ where }),
+  ]);
+
+  const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+  return {
+    data: readings.map(formatReading),
+    page,
+    limit,
+    total,
+    totalPages,
+  };
 }
 
 async function getReadingById(userId, readingId) {

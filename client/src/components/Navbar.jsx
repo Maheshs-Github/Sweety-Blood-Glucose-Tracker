@@ -27,6 +27,12 @@ export default function Navbar() {
             Dashboard
           </NavLink>
           <NavLink
+            to="/readings"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+          >
+            All Readings
+          </NavLink>
+          <NavLink
             to="/reports"
             className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
           >

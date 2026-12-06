@@ -62,14 +62,39 @@ async function getDailyReport(userId, dateString) {
   };
 }
 
-async function getMonthToDateReport(userId, dateString) {
+async function getMonthToDateReport(userId, dateString, includeReadings = false) {
   const range = getMonthToDateRange(dateString);
-  return summarizeRange(userId, range);
+  return buildRangeReport(userId, range, includeReadings);
 }
 
-async function getMonthlyReport(userId, dateString) {
+async function getMonthlyReport(userId, dateString, includeReadings = false) {
   const range = getPreviousMonthRange(dateString);
-  return summarizeRange(userId, range);
+  return buildRangeReport(userId, range, includeReadings);
+}
+
+async function buildRangeReport(userId, range, includeReadings) {
+  if (!includeReadings) {
+    return summarizeRange(userId, range);
+  }
+
+  const [summary, readings] = await Promise.all([
+    summarizeRange(userId, range),
+    prisma.reading.findMany({
+      where: {
+        userId,
+        date: {
+          gte: toUtcDate(range.from),
+          lte: toUtcDate(range.to),
+        },
+      },
+      orderBy: [{ date: 'asc' }, { slot: 'asc' }],
+    }),
+  ]);
+
+  return {
+    ...summary,
+    readings: readings.map(formatReading),
+  };
 }
 
 module.exports = {

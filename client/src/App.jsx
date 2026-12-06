@@ -5,6 +5,7 @@ import Navbar from './components/Navbar';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
+import AllReadings from './pages/AllReadings';
 import Reports from './pages/Reports';
 
 function AppLayout() {
@@ -29,6 +30,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/readings" element={<AllReadings />} />
               <Route path="/reports" element={<Reports />} />
             </Route>
           </Route>

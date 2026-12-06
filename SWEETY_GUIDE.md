@@ -69,9 +69,9 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 
 ## 2. Current status (UPDATE THIS EVERY SESSION)
 
-- **Last updated:** 2026-12-06 (Phase 7 completed)
-- **Current phase:** Phase 7 complete -> ready for Phase 8 (README, .env.example, screenshots/recording)
-- **Next action:** Start Phase 8: write `README.md`, verify `.env.example` files, test full-stack app in browser, record demo video/screenshots, and push when ready.
+- **Last updated:** 2026-12-06 (Bonus 4 Frontend tests completed)
+- **Current phase:** Bonus 4 complete -> ready for next bonus or Phase 8 (README & submission)
+- **Next action:** Continue with remaining bonus items (Bonus 3 Docker, Bonus 5 Redis, Bonus 6 BullMQ, Bonus 7 Doctor role) or finish Phase 8 (`README.md`, screenshots/recording).
 - **Known blockers:** none
 - **Last AI used:** Antigravity (Gemini)
 
@@ -85,10 +85,10 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 - [x] Phase 6: Seed script
 - [x] Phase 7: React frontend (auth, readings, reports)
 - [ ] Phase 8: README, .env.example, screenshots/recording
-- [ ] Bonus 1: Pagination
-- [ ] Bonus 2: Charts
+- [x] Bonus 1: Pagination
+- [x] Bonus 2: Charts
 - [ ] Bonus 3: Docker
-- [ ] Bonus 4: Frontend tests
+- [x] Bonus 4: Frontend tests
 - [ ] Bonus 5: Redis cache
 - [ ] Bonus 6: BullMQ job
 - [ ] Bonus 7: Doctor role
@@ -398,6 +398,9 @@ npm run dev
 - 2026-12-06: Backend Jest tests (`jest --runInBand`, 20s timeout in `server/jest.config.js`) reset `Reading` and `User` tables in `beforeEach` against `DATABASE_URL` so every test starts clean; re-run `npx prisma db seed` after `npm test` if you want demo data back.
 - 2026-12-06: Prisma 7 configures `npx prisma db seed` via `migrations.seed` in `server/prisma.config.ts` instead of `"prisma": { "seed": ... }` in `package.json`. Seed script generates 35 readings relative to today across the previous month and current month up to today (with 3 readings on today so 1 slot remains free to test creating a reading).
 - 2026-12-06: React client (`client/`) uses plain CSS (`index.css`), checks only empty required fields on the client (`noValidate` on `ReadingForm`) so range/integer/future/duplicate errors come directly from the server, and ignores `401` auto-logout on `/auth/login` and `/auth/register` so login errors render properly.
+- 2026-12-06: `GET /api/readings` now returns `{ data, page, limit, total, totalPages }` (default `page=1`, `limit=20`, max `100` clamped). Added `/readings` (`AllReadings` page) in the React client so users can browse, edit, delete, and paginate across all dates.
+- 2026-12-06: `GET /api/reports/month-to-date` and `GET /api/reports/monthly` accept optional `?includeReadings=true` to return chronologically ordered readings for the Recharts line chart (`GlucoseChart.jsx`), keeping default report payloads unchanged.
+- 2026-12-06: Frontend tests use Vitest + React Testing Library (`jsdom`) in `client/src/tests/ReadingForm.test.jsx` (`npm test` in `client/`) so Vite's ESM config and React 19 work out of the box.
 - Assumption: "today" is the server's date; documented in README.
 - Assumption: Monthly report = whole previous month relative to the selected date.
 - Assumption: values must be integers (no decimals).
@@ -413,3 +416,6 @@ npm run dev
 - 2026-12-06 (Antigravity / Gemini): finished Phase 5 — added `server/jest.config.js` and `server/tests/{helpers,auth,readings,reports}.test.js`; `npm test` passed (3 suites, 13 tests); committed `test: auth, validation and reports` locally (not pushed).
 - 2026-12-06 (Antigravity / Gemini): finished Phase 6 — added re-runnable `server/prisma/seed.js` (`demo@sweety.com` / `Demo@1234`, 35 readings), configured `migrations.seed` in `server/prisma.config.ts` and `npm run seed` in `server/package.json`, ran `npx prisma db seed` twice to verify idempotency, and committed `feat: seed script with demo data` locally (not pushed).
 - 2026-12-06 (Antigravity / Gemini): finished Phase 7 — scaffolded Vite + React client (`axios`, `react-router-dom`), added `api/client.js`, `AuthContext`, `ProtectedRoute`, `Navbar`, `Login`/`Register`, `Dashboard` (`ReadingForm` + `ReadingList`), and `Reports` (`ReportCard`); verified production build (`npm run build`) and committed `feat(client): auth pages`, `feat(client): reading form`, and `feat(client): reports page` locally (not pushed).
+- 2026-12-06 (Antigravity / Gemini): finished Bonus 1 (Pagination) — updated `GET /api/readings` to return `{ data, page, limit, total, totalPages }` (default `1/20`, max `100`), added `AllReadings.jsx` (`/readings`) with Previous/Next and per-page selector, updated `Dashboard.jsx` & Jest tests (14/14 passing), re-seeded demo data, and verified `npm run build`.
+- 2026-12-06 (Antigravity / Gemini): finished Bonus 2 (Charts) — installed `recharts`, added optional `?includeReadings=true` on `/api/reports/{month-to-date,monthly}`, built `GlucoseChart.jsx` (4 color-coded slot lines + target reference lines + Month-to-date / Previous month toggle) on `Reports.jsx`, verified 14/14 Jest tests, re-seeded demo data, and verified `npm run build`.
+- 2026-12-06 (Antigravity / Gemini): finished Bonus 4 (Frontend tests) — installed Vitest + React Testing Library (`jsdom`), added `client/src/tests/{setup.js,ReadingForm.test.jsx}`, verified 4/4 RTL tests (`npm test`) and `npm run build`.

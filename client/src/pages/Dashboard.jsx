@@ -17,7 +17,7 @@ export default function Dashboard() {
     setListError('');
     try {
       const res = await api.get('/readings', { params: { date: dateToLoad } });
-      setReadings(res.data.readings);
+      setReadings(res.data.data);
     } catch (err) {
       setListError(getErrorMessage(err, 'Failed to load readings.'));
     } finally {
