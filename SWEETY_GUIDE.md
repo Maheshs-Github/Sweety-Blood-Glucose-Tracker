@@ -69,9 +69,9 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 
 ## 2. Current status (UPDATE THIS EVERY SESSION)
 
-- **Last updated:** 2026-12-06 (Bonus 4 Frontend tests completed)
-- **Current phase:** Bonus 4 complete -> ready for next bonus or Phase 8 (README & submission)
-- **Next action:** Continue with remaining bonus items (Bonus 3 Docker, Bonus 5 Redis, Bonus 6 BullMQ, Bonus 7 Doctor role) or finish Phase 8 (`README.md`, screenshots/recording).
+- **Last updated:** 2026-12-06 (Bonus 5 Redis cache + rate limiting completed)
+- **Current phase:** Bonus 5 complete -> ready for Phase 8 (README, screenshots/recording) or remaining bonuses
+- **Next action:** Finish Phase 8 (`README.md`, screenshots/recording, final push) or optionally tackle Bonus 6/7.
 - **Known blockers:** none
 - **Last AI used:** Antigravity (Gemini)
 
@@ -89,7 +89,7 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 - [x] Bonus 2: Charts
 - [ ] Bonus 3: Docker
 - [x] Bonus 4: Frontend tests
-- [ ] Bonus 5: Redis cache
+- [x] Bonus 5: Redis cache
 - [ ] Bonus 6: BullMQ job
 - [ ] Bonus 7: Doctor role
 
@@ -401,10 +401,11 @@ npm run dev
 - 2026-12-06: `GET /api/readings` now returns `{ data, page, limit, total, totalPages }` (default `page=1`, `limit=20`, max `100` clamped). Added `/readings` (`AllReadings` page) in the React client so users can browse, edit, delete, and paginate across all dates.
 - 2026-12-06: `GET /api/reports/month-to-date` and `GET /api/reports/monthly` accept optional `?includeReadings=true` to return chronologically ordered readings for the Recharts line chart (`GlucoseChart.jsx`), keeping default report payloads unchanged.
 - 2026-12-06: Frontend tests use Vitest + React Testing Library (`jsdom`) in `client/src/tests/ReadingForm.test.jsx` (`npm test` in `client/`) so Vite's ESM config and React 19 work out of the box.
+- 2026-12-06: Redis uses `@upstash/redis` (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, disabled when `NODE_ENV === 'test'`). Added fail-open report caching (`report:{userId}:{type}:{date}:{full|summary}`, TTL 300s, invalidated via `SCAN`+`DEL` on reading create/update/delete), fail-open fixed-window rate limiting on `/api/auth/register` and `/api/auth/login` (`10` req/window, `trust proxy` enabled in `app.js`), and comma-separated `CLIENT_URL` CORS support for hosting.
 - Assumption: "today" is the server's date; documented in README.
 - Assumption: Monthly report = whole previous month relative to the selected date.
 - Assumption: values must be integers (no decimals).
-- Idea for "improve with more time": refresh tokens, rate limiting, input sanitization, better timezone handling per user, CI pipeline.
+- Idea for "improve with more time": refresh tokens, input sanitization, better timezone handling per user, CI pipeline.
 
 ## 11. Session log (append one line per session)
 
@@ -419,3 +420,4 @@ npm run dev
 - 2026-12-06 (Antigravity / Gemini): finished Bonus 1 (Pagination) — updated `GET /api/readings` to return `{ data, page, limit, total, totalPages }` (default `1/20`, max `100`), added `AllReadings.jsx` (`/readings`) with Previous/Next and per-page selector, updated `Dashboard.jsx` & Jest tests (14/14 passing), re-seeded demo data, and verified `npm run build`.
 - 2026-12-06 (Antigravity / Gemini): finished Bonus 2 (Charts) — installed `recharts`, added optional `?includeReadings=true` on `/api/reports/{month-to-date,monthly}`, built `GlucoseChart.jsx` (4 color-coded slot lines + target reference lines + Month-to-date / Previous month toggle) on `Reports.jsx`, verified 14/14 Jest tests, re-seeded demo data, and verified `npm run build`.
 - 2026-12-06 (Antigravity / Gemini): finished Bonus 4 (Frontend tests) — installed Vitest + React Testing Library (`jsdom`), added `client/src/tests/{setup.js,ReadingForm.test.jsx}`, verified 4/4 RTL tests (`npm test`) and `npm run build`.
+- 2026-12-06 (Antigravity / Gemini): finished Bonus 5 (Redis cache + auth rate limiter) — verified Upstash `/api/health/redis` (`200`), committed & pushed prior changes (`d7a2887`, `8375eed`), then implemented `reportCache.service.js`, `rateLimit.js` (`login`/`register`), wired cache/invalidation into `reports.service.js` & `readings.service.js`, added `tests/redis.test.js`, verified 17/17 Jest tests + live Upstash check + re-seed.

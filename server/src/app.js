@@ -10,7 +10,17 @@ const AppError = require('./utils/AppError');
 
 const app = express();
 
-app.use(cors({ origin: env.CLIENT_URL }));
+app.set('trust proxy', 1);
+
+const allowedOrigins = env.CLIENT_URL.split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
+  })
+);
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {

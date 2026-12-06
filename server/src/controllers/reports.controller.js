@@ -8,7 +8,9 @@ function resolveTargetDate(rawDate) {
 
 async function daily(req, res) {
   const dateString = resolveTargetDate(req.query.date);
-  const report = await reportsService.getDailyReport(req.userId, dateString);
+  const report = await reportsService.getDailyReport(req.userId, dateString, (status) => {
+    res.set('X-Report-Cache', status);
+  });
   res.status(200).json(report);
 }
 
@@ -18,7 +20,8 @@ async function monthToDate(req, res) {
   const report = await reportsService.getMonthToDateReport(
     req.userId,
     dateString,
-    includeReadings
+    includeReadings,
+    (status) => res.set('X-Report-Cache', status)
   );
   res.status(200).json(report);
 }
@@ -29,7 +32,8 @@ async function monthly(req, res) {
   const report = await reportsService.getMonthlyReport(
     req.userId,
     dateString,
-    includeReadings
+    includeReadings,
+    (status) => res.set('X-Report-Cache', status)
   );
   res.status(200).json(report);
 }

@@ -6,6 +6,11 @@ const {
   getPreviousMonthRange,
 } = require('../utils/dates');
 const { formatReading } = require('./readings.service');
+const {
+  buildReportCacheKey,
+  getCachedReportWithStatus,
+  setCachedReport,
+} = require('./reportCache.service');
 
 async function summarizeRange(userId, range) {
   const agg = await prisma.reading.aggregate({
@@ -42,7 +47,14 @@ async function summarizeRange(userId, range) {
   };
 }
 
-async function getDailyReport(userId, dateString) {
+async function getDailyReport(userId, dateString, onCacheStatus) {
+  const cacheKey = buildReportCacheKey(userId, 'daily', dateString, true);
+  const cached = await getCachedReportWithStatus(cacheKey);
+  onCacheStatus?.(cached.status);
+  if (cached.value) {
+    return cached.value;
+  }
+
   const range = getDailyRange(dateString);
 
   const [summary, readings] = await Promise.all([
@@ -56,20 +68,51 @@ async function getDailyReport(userId, dateString) {
     }),
   ]);
 
-  return {
+  const result = {
     ...summary,
     readings: readings.map(formatReading),
   };
+
+  await setCachedReport(cacheKey, result);
+  return result;
 }
 
-async function getMonthToDateReport(userId, dateString, includeReadings = false) {
+async function getMonthToDateReport(userId, dateString, includeReadings = false, onCacheStatus) {
+  const cacheKey = buildReportCacheKey(
+    userId,
+    'month-to-date',
+    dateString,
+    includeReadings
+  );
+  const cached = await getCachedReportWithStatus(cacheKey);
+  onCacheStatus?.(cached.status);
+  if (cached.value) {
+    return cached.value;
+  }
+
   const range = getMonthToDateRange(dateString);
-  return buildRangeReport(userId, range, includeReadings);
+  const result = await buildRangeReport(userId, range, includeReadings);
+  await setCachedReport(cacheKey, result);
+  return result;
 }
 
-async function getMonthlyReport(userId, dateString, includeReadings = false) {
+async function getMonthlyReport(userId, dateString, includeReadings = false, onCacheStatus) {
+  const cacheKey = buildReportCacheKey(
+    userId,
+    'monthly',
+    dateString,
+    includeReadings
+  );
+  const cached = await getCachedReportWithStatus(cacheKey);
+  onCacheStatus?.(cached.status);
+  if (cached.value) {
+    return cached.value;
+  }
+
   const range = getPreviousMonthRange(dateString);
-  return buildRangeReport(userId, range, includeReadings);
+  const result = await buildRangeReport(userId, range, includeReadings);
+  await setCachedReport(cacheKey, result);
+  return result;
 }
 
 async function buildRangeReport(userId, range, includeReadings) {

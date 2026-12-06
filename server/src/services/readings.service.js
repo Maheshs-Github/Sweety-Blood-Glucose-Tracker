@@ -2,6 +2,7 @@ const prisma = require('../config/prisma');
 const AppError = require('../utils/AppError');
 const { SLOT_LABELS, getDuplicateSlotMessage } = require('../constants/slots');
 const { toUtcDate, formatDateOnly } = require('../utils/dates');
+const { invalidateUserReports } = require('./reportCache.service');
 
 function formatReading(reading) {
   return {
@@ -43,6 +44,7 @@ async function createReading(userId, { date, slot, value }) {
     },
   });
 
+  await invalidateUserReports(userId);
   return formatReading(created);
 }
 
@@ -133,6 +135,7 @@ async function updateReading(userId, readingId, { date, slot, value }) {
     },
   });
 
+  await invalidateUserReports(userId);
   return formatReading(updated);
 }
 
@@ -149,6 +152,7 @@ async function deleteReading(userId, readingId) {
     where: { id: readingId },
   });
 
+  await invalidateUserReports(userId);
   return { deletedId: readingId, message: 'Reading deleted.' };
 }
 
