@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const env = require('./config/env');
+const redis = require('./config/redis');
 const authRoutes = require('./routes/auth.routes');
 const readingsRoutes = require('./routes/readings.routes');
 const reportsRoutes = require('./routes/reports.routes');
@@ -14,6 +15,19 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
+});
+
+app.get('/api/health/redis', async (req, res) => {
+  if (!redis) {
+    return res.status(503).json({ status: 'not_configured' });
+  }
+
+  try {
+    await redis.ping();
+    return res.status(200).json({ status: 'ok' });
+  } catch {
+    return res.status(503).json({ status: 'unavailable' });
+  }
 });
 
 app.use('/api/auth', authRoutes);
