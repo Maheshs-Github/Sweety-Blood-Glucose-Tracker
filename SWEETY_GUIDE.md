@@ -69,9 +69,9 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 
 ## 2. Current status (UPDATE THIS EVERY SESSION)
 
-- **Last updated:** 2026-12-06 (Bonus 5 Redis cache + rate limiting completed)
-- **Current phase:** Bonus 5 complete -> ready for Phase 8 (README, screenshots/recording) or remaining bonuses
-- **Next action:** Finish Phase 8 (`README.md`, screenshots/recording, final push) or optionally tackle Bonus 6/7.
+- **Last updated:** 2026-12-07 (Bonus 6 BullMQ daily reminder job documented)
+- **Current phase:** Bonus 6 complete -> ready for Phase 8 (README, screenshots/recording) or Bonus 7
+- **Next action:** Finish Phase 8 (`README.md`, screenshots/recording, final push) or optionally tackle Bonus 7.
 - **Known blockers:** none
 - **Last AI used:** Antigravity (Gemini)
 
@@ -90,7 +90,7 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 - [ ] Bonus 3: Docker
 - [x] Bonus 4: Frontend tests
 - [x] Bonus 5: Redis cache
-- [ ] Bonus 6: BullMQ job
+- [x] Bonus 6: BullMQ daily reminder job
 - [ ] Bonus 7: Doctor role
 
 ---
@@ -349,6 +349,11 @@ PORT=5000
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
 JWT_SECRET=change-me-to-a-long-random-string
 CLIENT_URL=http://localhost:5173
+UPSTASH_REDIS_REST_URL=
+UPSTASH_REDIS_REST_TOKEN=
+REDIS_URL=
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
 ```
 `client/.env.example`
 ```
@@ -361,6 +366,7 @@ VITE_API_URL=http://localhost:5000/api
 ```
 # server
 npm run dev                      # nodemon src/server.js
+npm run reminders:check          # run reminder check once (may send real emails)
 npx prisma migrate dev --name x  # create/apply migration
 npx prisma studio                # browse DB in browser
 npx prisma db seed               # run seed
@@ -376,7 +382,10 @@ npm run dev
 - **Docker**: compose with `postgres:16` + volume, optional services for server/client; document `docker compose up`.
 - **RTL tests**: form shows required error, rejects 39/601, calls API with correct payload (mock axios).
 - **Redis cache**: key `report:{userId}:{type}:{date}`; delete a user's report keys on create/update/delete reading.
-- **BullMQ**: daily repeatable job; logs users with < 4 readings today.
+- **BullMQ reminders (Bonus 6, implemented)**: `server/src/jobs/reminder.queue.js` starts from `server/src/server.js` when `REDIS_URL` is configured and the app is not in test mode. It connects with `ioredis`, registers the `daily-reminders` scheduler (`0 20 * * *`, 8 PM in the scheduler timezone), and starts a worker that calls `runReminderJob()`.
+- **Reminder job behavior**: `server/src/jobs/reminderCheck.js` counts each user's readings for today, with a target of 4. Users below the target receive a Resend email; users at 4 are skipped. It attempts deliveries concurrently, logs failures, and throws if any delivery fails so BullMQ records the job as failed. Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` to send mail. If `REDIS_URL` is missing, the queue is not started. The separate Upstash REST URL/token are for cache and rate limiting, not BullMQ.
+- **Manual reminder run**: `npm run reminders:check` calls the same job once without waiting for the daily schedule. It can send real emails when not in test mode and reminder users exist. `server/tests/reminders.test.js` covers selecting users under the target and the job's log output; it does not exercise a live BullMQ/Redis connection or live email delivery.
+- **Shutdown**: server SIGINT/SIGTERM handling closes the worker, queue, and Redis connection through `stopReminderQueue()`.
 - **Doctor role**: `role` on User (`PATIENT|DOCTOR`), `DoctorPatient` join table, doctor endpoints to read assigned patients' reports only.
 
 ---
@@ -402,12 +411,15 @@ npm run dev
 - 2026-12-06: `GET /api/reports/month-to-date` and `GET /api/reports/monthly` accept optional `?includeReadings=true` to return chronologically ordered readings for the Recharts line chart (`GlucoseChart.jsx`), keeping default report payloads unchanged.
 - 2026-12-06: Frontend tests use Vitest + React Testing Library (`jsdom`) in `client/src/tests/ReadingForm.test.jsx` (`npm test` in `client/`) so Vite's ESM config and React 19 work out of the box.
 - 2026-12-06: Redis uses `@upstash/redis` (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, disabled when `NODE_ENV === 'test'`). Added fail-open report caching (`report:{userId}:{type}:{date}:{full|summary}`, TTL 300s, invalidated via `SCAN`+`DEL` on reading create/update/delete), fail-open fixed-window rate limiting on `/api/auth/register` and `/api/auth/login` (`10` req/window, `trust proxy` enabled in `app.js`), and comma-separated `CLIENT_URL` CORS support for hosting.
+- 2026-12-07: BullMQ reminder scheduling uses a separate Redis TCP/TLS `REDIS_URL` via ioredis, not the Upstash REST client. It schedules a daily 8 PM job; the worker checks users against the four-readings target and sends reminders through Resend. The one-off `npm run reminders:check` uses the same job logic. Automated tests cover selection/logging; live Redis scheduling and email delivery require external credentials.
 - Assumption: "today" is the server's date; documented in README.
 - Assumption: Monthly report = whole previous month relative to the selected date.
 - Assumption: values must be integers (no decimals).
 - Idea for "improve with more time": refresh tokens, input sanitization, better timezone handling per user, CI pipeline.
 
 ## 11. Session log (append one line per session)
+
+- 2026-12-07 (Codex): reviewed and documented existing Bonus 6 BullMQ flow in `SWEETY_GUIDE.md`: startup conditions, Redis TCP connection, daily scheduler, reminder selection and Resend delivery, one-off command, test scope, environment variables, and graceful shutdown. Implementation is in `server/src/jobs/{reminder.queue.js,reminderCheck.js}` with tests in `server/tests/reminders.test.js`.
 
 - 2026-12-06 (Claude): created this guide. Nothing coded yet.
 - 2026-12-06 (Antigravity / Gemini): finished Phase 0 (`server/.env`, `server/.env.example`, verified `.env` git-ignored, committed & pushed `chore: initial project setup`), adapted `server/prisma/schema.prisma` for Prisma 7.10.1, ran initial migration `20261206091608_init` on Neon, and committed `feat(db): add user and reading schema`.

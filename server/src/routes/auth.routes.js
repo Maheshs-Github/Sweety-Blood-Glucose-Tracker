@@ -8,14 +8,14 @@ const router = express.Router();
 const registerLimiter = createRateLimiter({
   prefix: 'auth:register',
   windowSeconds: 3600,
-  maxRequests: 10,
+  maxRequests: 5,
   message: 'Too many registration attempts. Please try again later.',
 });
 
 const loginLimiter = createRateLimiter({
   prefix: 'auth:login',
   windowSeconds: 900,
-  maxRequests: 10,
+  maxRequests: 5,
   message: 'Too many login attempts. Please try again in 15 minutes.',
 });
 
