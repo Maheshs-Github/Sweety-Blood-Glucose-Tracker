@@ -72,7 +72,17 @@ export default function Reports() {
       )}
 
       {loading ? (
-        <p className="muted">Loading reports...</p>
+        <>
+          <p className="muted loading-status">
+            <span className="spinner" aria-hidden="true" />
+            Loading reports...
+          </p>
+          <div className="reports-grid report-skeletons" aria-hidden="true">
+            <div className="card skeleton-card" />
+            <div className="card skeleton-card" />
+            <div className="card skeleton-card" />
+          </div>
+        </>
       ) : (
         <>
           <div className="reports-grid">
