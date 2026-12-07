@@ -117,7 +117,10 @@ export default function AllReadings() {
         </div>
 
         {loading ? (
-          <p className="muted">Loading readings...</p>
+          <p className="muted loading-status">
+            <span className="spinner" aria-hidden="true" />
+            Loading readings...
+          </p>
         ) : readings.length === 0 ? (
           <div className="empty-state">
             <p>No readings recorded yet.</p>

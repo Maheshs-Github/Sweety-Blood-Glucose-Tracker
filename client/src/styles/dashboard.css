@@ -1,0 +1,32 @@
+/*
+  Dashboard layout only. Shared controls (buttons, fields, cards) stay in base.css.
+  Three columns on a wide screen: log form, learning panel, today's readings.
+  The learning panel drops under the other two before the whole page becomes one column,
+  so nothing gets squeezed at tablet width.
+*/
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(280px, 380px) minmax(280px, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.dashboard-grid > .card {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-grid .learn-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
