@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getErrorMessage } from '../api/client';
 import sweetyLogo from '../assets/sweety.webp';
+import './auth.css';
 
 export default function Login() {
   const { token, login } = useAuth();
