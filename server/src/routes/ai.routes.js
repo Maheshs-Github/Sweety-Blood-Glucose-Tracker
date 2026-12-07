@@ -39,7 +39,14 @@ router.post('/ask', async (req, res) => {
   }
   try {
     return res.status(200).json({ answer: await ai.ask(question) });
-  } catch {
+  } catch (error) {
+    // Keep diagnostics useful without logging the question, API key, or provider URL.
+    console.error('[ai] ask failed', {
+      provider: env.AI_PROVIDER,
+      model: env.AI_MODEL,
+      providerStatus: error.status || null,
+      reason: error.status ? 'provider_rejected_request' : 'network_or_response_failure',
+    });
     return res.status(503).json({ error: { message: 'AI Helper could not answer right now. Please try again shortly.' } });
   }
 });

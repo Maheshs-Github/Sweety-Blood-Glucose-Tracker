@@ -2,6 +2,14 @@
 
 Sweety is a full-stack glucose tracking app for recording up to four readings per day and reviewing daily and monthly trends. It includes account registration and login, reading management, reports with charts, an optional AI education helper, optional Redis-backed caching and rate limiting, and an optional daily reminder worker.
 
+## Live app
+
+- **Web app:** [https://sweety-tracker.netlify.app/](https://sweety-tracker.netlify.app/)
+- **API:** [https://sweety-blood-glucose-tracker-b6cb.onrender.com](https://sweety-blood-glucose-tracker-b6cb.onrender.com)
+- **API health check:** [https://sweety-blood-glucose-tracker-b6cb.onrender.com/api/health](https://sweety-blood-glucose-tracker-b6cb.onrender.com/api/health)
+
+The app is deployed and available at the links above. This repository currently does not include screenshots or a demo video.
+
 > **Sample data:** `npm run seed` creates development accounts and synthetic readings. These are not real medical measurements. The seed script replaces those specific seeded accounts when rerun; use a development database, not a database containing real patient records.
 
 ## Features
@@ -178,10 +186,6 @@ npm run reminders:check
 ```
 
 This command may send real emails to users in the configured database who have fewer than four readings today. Use a development database when trying it.
-
-## Screenshots
-
-Add application screenshots or a short screen recording here before submission.
 
 ## Notes and limitations
 

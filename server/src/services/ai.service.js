@@ -41,7 +41,11 @@ async function callModel(prompt) {
     });
   }
   const response = await fetch(url, options);
-  if (!response.ok) throw new Error(`AI provider returned ${response.status}`);
+  if (!response.ok) {
+    const error = new Error('AI provider rejected the request');
+    error.status = response.status;
+    throw error;
+  }
   const data = await response.json();
   const text =
     env.AI_PROVIDER === "groq"

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { formatReadableDate } from '../utils/dates';
 import api, { getErrorMessage } from '../api/client';
 
@@ -28,7 +29,8 @@ export default function ReportCard({ title, subtitle, report, type, date }) {
     : '';
 
   return (
-    <article className="card report-card">
+    <>
+      <article className="card report-card">
       <div className="report-card-header">
         <h3>{title}</h3>
         <p className="muted">{subtitle}</p>
@@ -86,7 +88,8 @@ export default function ReportCard({ title, subtitle, report, type, date }) {
         {insightLoading ? 'Preparing insights…' : 'Get insights'}
       </button>
       {insightError && <div className="error-box" role="alert">{insightError}</div>}
-      {insights && (
+      </article>
+      {insights && createPortal(
         <div className="insight-dialog-backdrop" onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeInsights();
         }}>
@@ -111,9 +114,10 @@ export default function ReportCard({ title, subtitle, report, type, date }) {
               )}
             </div>
           </section>
-        </div>
+        </div>,
+        document.body
       )}
-    </article>
+    </>
   );
 }
 
