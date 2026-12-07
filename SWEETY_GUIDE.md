@@ -69,9 +69,9 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 
 ## 2. Current status (UPDATE THIS EVERY SESSION)
 
-- **Last updated:** 2026-12-07 (Bonus 6 BullMQ daily reminder job documented)
-- **Current phase:** Bonus 6 complete -> ready for Phase 8 (README, screenshots/recording) or Bonus 7
-- **Next action:** Finish Phase 8 (`README.md`, screenshots/recording, final push) or optionally tackle Bonus 7.
+- **Last updated:** 2026-12-07 (Bonus 8 AI Helper implementation)
+- **Current phase:** Bonus 8 AI Helper implemented; final review and local commits complete, full server suite awaits reachable Neon test DB
+- **Next action:** Set a personal `AI_API_KEY` in `server/.env` to try live answers; complete Phase 8 screenshots/recording when ready.
 - **Known blockers:** none
 - **Last AI used:** Antigravity (Gemini)
 
@@ -92,6 +92,7 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 - [x] Bonus 5: Redis cache
 - [x] Bonus 6: BullMQ daily reminder job
 - [ ] Bonus 7: Doctor role
+- [x] Bonus 8: AI Helper
 
 ---
 
@@ -340,6 +341,8 @@ Commits per feature, e.g. `feat(client): auth pages`, `feat(client): reading for
 | GET | /api/reports/daily | yes | `?date=` |
 | GET | /api/reports/month-to-date | yes | `?date=` |
 | GET | /api/reports/monthly | yes | `?date=` |
+| POST | /api/ai/ask | yes | `{ question }`, 300 characters max |
+| POST | /api/ai/insights | yes | `{ type, date }`, aggregated report facts only |
 
 ## 6. Environment variables
 
@@ -387,6 +390,9 @@ npm run dev
 - **Manual reminder run**: `npm run reminders:check` calls the same job once without waiting for the daily schedule. It can send real emails when not in test mode and reminder users exist. `server/tests/reminders.test.js` covers selecting users under the target and the job's log output; it does not exercise a live BullMQ/Redis connection or live email delivery.
 - **Shutdown**: server SIGINT/SIGTERM handling closes the worker, queue, and Redis connection through `stopReminderQueue()`.
 - **Doctor role**: `role` on User (`PATIENT|DOCTOR`), `DoctorPatient` join table, doctor endpoints to read assigned patients' reports only.
+- **AI Helper (Bonus 8)**: `POST /api/ai/ask` and `POST /api/ai/insights` are JWT-protected. Gemini 3.5 Flash-Lite is the default (`AI_PROVIDER=gemini`); Groq uses `qwen/qwen3.8-27b` when selected. Provider calls use `fetch` with a 15-second timeout, 10 requests/user/minute, and no SDK. Preset answers are cached in process memory. Insights reuse `reports.service.js`, send only aggregates, and use deterministic fallback facts when generation fails. Empty reports do not call the model. AI is optional when `AI_API_KEY` is absent.
+- **AI safety**: answers are restricted to general glucose/diabetes/food/lifestyle education, refuse diagnosis and medication/insulin/dosage/treatment changes, and display the health disclaimer. Very low (<70) or very high (>300) report values trigger the emergency-instructions reminder. Reference assumptions (fasting 80–130 mg/dl, after meals below 180 mg/dl) live in `server/src/config/glucoseTargets.js`; these are general, not personalized.
+- **AI tests**: `server/tests/ai.test.js` mocks the provider and report service. Its four endpoint tests passed. The full server Jest run could not reach the configured Neon test database in this session; all four client tests and the client production build passed.
 
 ---
 
@@ -395,6 +401,7 @@ npm run dev
 | Date | Symptom | Cause | Fix |
 |---|---|---|---|
 | 2026-12-06 | `new PrismaClient()` throws `A driver adapter is required to connect to your database` | Prisma `7.10.1` removed the built-in Rust query engine and moved `datasource.url` out of `schema.prisma` into `prisma.config.ts` | Adapted `schema.prisma` (omitted `url`), kept `prisma.config.ts` for CLI/migrations, and noted `@prisma/adapter-pg` + `pg` for Phase 2 |
+| 2026-12-07 | Backend and client tests could not complete in the workspace | Neon test database was unreachable; Vitest could not start its worker within its timeout | AI endpoint tests mock report facts and provider calls to avoid external services; rerun full suites when Neon and the local test worker are available |
 
 ## 10. Decisions and assumptions (these also go into README Notes)
 
@@ -412,6 +419,8 @@ npm run dev
 - 2026-12-06: Frontend tests use Vitest + React Testing Library (`jsdom`) in `client/src/tests/ReadingForm.test.jsx` (`npm test` in `client/`) so Vite's ESM config and React 19 work out of the box.
 - 2026-12-06: Redis uses `@upstash/redis` (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`, disabled when `NODE_ENV === 'test'`). Added fail-open report caching (`report:{userId}:{type}:{date}:{full|summary}`, TTL 300s, invalidated via `SCAN`+`DEL` on reading create/update/delete), fail-open fixed-window rate limiting on `/api/auth/register` and `/api/auth/login` (`10` req/window, `trust proxy` enabled in `app.js`), and comma-separated `CLIENT_URL` CORS support for hosting.
 - 2026-12-07: BullMQ reminder scheduling uses a separate Redis TCP/TLS `REDIS_URL` via ioredis, not the Upstash REST client. It schedules a daily 8 PM job; the worker checks users against the four-readings target and sends reminders through Resend. The one-off `npm run reminders:check` uses the same job logic. Automated tests cover selection/logging; live Redis scheduling and email delivery require external credentials.
+- 2026-12-07: Bonus 8 uses Google Gemini 3.5 Flash-Lite by default and Groq `qwen/qwen3.8-27b` as the alternate provider, selected through `AI_PROVIDER`, `AI_API_KEY`, and `AI_MODEL`. `server/src/services/reports.service.js` owns all report range and glucose fact calculations; `ai.service.js` sends only count, highest, lowest, average, above/below target counts, and highest-average slot. Per-user request limiting is in memory (10/minute), provider requests time out after 15 seconds, and exact preset question answers are cached in memory. The optional AI has a no-key message and insight fallback.
+- 2026-12-07: Glucose reference assumptions are centralized in `server/src/config/glucoseTargets.js`: fasting 80–130 mg/dl, after-meal upper reference below 180 mg/dl, very low below 70, very high above 300. These values are general assumptions and not personalized clinical targets.
 - Assumption: "today" is the server's date; documented in README.
 - Assumption: Monthly report = whole previous month relative to the selected date.
 - Assumption: values must be integers (no decimals).
@@ -420,6 +429,7 @@ npm run dev
 ## 11. Session log (append one line per session)
 
 - 2026-12-07 (Codex): reviewed and documented existing Bonus 6 BullMQ flow in `SWEETY_GUIDE.md`: startup conditions, Redis TCP connection, daily scheduler, reminder selection and Resend delivery, one-off command, test scope, environment variables, and graceful shutdown. Implementation is in `server/src/jobs/{reminder.queue.js,reminderCheck.js}` with tests in `server/tests/reminders.test.js`.
+- 2026-12-07 (Codex): implemented Bonus 8 AI Helper: protected ask/insights endpoints, Gemini/Groq REST provider calls, 15-second timeout, 10/user/minute memory limit, preset cache, report aggregate facts/fallback, low/high emergency reminders, glucose education panel, report insight buttons, README setup/safety notes, and mocked AI tests. Focused AI tests (4/4), client tests (4/4), and client production build passed. The full server suite could not connect to Neon; no live provider key was used.
 
 - 2026-12-06 (Claude): created this guide. Nothing coded yet.
 - 2026-12-06 (Antigravity / Gemini): finished Phase 0 (`server/.env`, `server/.env.example`, verified `.env` git-ignored, committed & pushed `chore: initial project setup`), adapted `server/prisma/schema.prisma` for Prisma 7.10.1, ran initial migration `20261206091608_init` on Neon, and committed `feat(db): add user and reading schema`.

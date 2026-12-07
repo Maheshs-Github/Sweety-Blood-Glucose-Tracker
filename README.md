@@ -1,5 +1,17 @@
 # Upstash Redis (backend)
 
+## AI Helper
+
+The optional AI Helper answers short glucose, diabetes, food, and lifestyle questions and can summarize report aggregates. It sends only counts, glucose summary values, target counts, and the slot with the highest average to the model; it never sends a user's name or email. Without `AI_API_KEY`, the app remains usable and insight requests fall back to a rule-based summary.
+
+For the default provider, create a free API key in [Google AI Studio](https://aistudio.google.com/app/apikey). Set `AI_PROVIDER=gemini`, `AI_API_KEY`, and `AI_MODEL=gemini-3.5-flash-lite` in `server/.env`. The alternative is `AI_PROVIDER=groq`, a Groq API key, and `AI_MODEL=qwen/qwen3.8-27b` (also the Groq default). Keep keys only in the server environment. Free tiers have changing request and token limits, so availability can pause when a provider's quota is reached; the app shows a fallback for report insights.
+
+The helper provides general education, not medical advice. It does not diagnose or give medicine, insulin, dose, or treatment-change instructions; those questions should go to a doctor. General range assumptions (fasting 80–130 mg/dl, after meals below 180 mg/dl) are not personalized. Very low/high readings surface an emergency reminder. AI requests are limited to 10 per user per minute, and provider calls time out after 15 seconds.
+
+## Notes
+
+- Reference glucose ranges are general assumptions: fasting about 80–130 mg/dl and after-meal below about 180 mg/dl. They are not personalized medical targets.
+
 The server can connect to Upstash Redis over its REST API for caching and rate limiting. Create a Redis database in the [Upstash Console](https://console.upstash.com/), then copy its **HTTPS REST URL** and **REST token** from the database details. Add both to `server/.env`:
 
 ```env
