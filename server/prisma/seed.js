@@ -8,15 +8,12 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
-const SEED_PASSWORD = 'MaheshM1@';
+// Demo credentials for reviewers (synthetic data only, never use real patient data).
+const SEED_PASSWORD = 'Demo@1234';
 const USERS_TO_SEED = [
-  { name: 'Mahesh Mane', email: 'maheshmane9075@gmail.com', valueOffset: 0 },
-  { name: 'Ani Walker', email: 'ani.walker.id980@gmail.com', valueOffset: 1 },
+  { name: 'Demo User', email: 'demo@sweety.com', valueOffset: 0 },
 ];
-const SEED_CLEANUP_EMAILS = [
-  'demo@sweety.com',
-  ...USERS_TO_SEED.map(({ email }) => email),
-];
+const SEED_CLEANUP_EMAILS = USERS_TO_SEED.map(({ email }) => email);
 
 function buildSampleReadings(valueOffset) {
   const today = getTodayDateString();
@@ -95,7 +92,7 @@ async function main() {
   for (const user of seeded) {
     console.log(`${user.email} | password: ${SEED_PASSWORD} | ${user.readingsAdded} sample readings`);
   }
-  console.log('Cleanup: removed prior demo@sweety.com and target account records; unrelated database records were preserved.');
+  console.log('Cleanup: removed prior demo@sweety.com records; unrelated database records were preserved.');
 }
 
 main()
