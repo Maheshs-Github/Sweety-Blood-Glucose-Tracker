@@ -9,7 +9,7 @@
     "test": "jest --runInBand",
     "seed": "node prisma/seed.js",
     "reminders:check": "node src/jobs/runOnce.js",
-    "postinstall": "prisma skills sync || exit 0"
+    "postinstall": "prisma generate"
   },
   "keywords": [],
   "author": "",
