@@ -1,6 +1,13 @@
+import { useState } from 'react';
 import { formatReadableDate } from '../utils/dates';
+import api, { getErrorMessage } from '../api/client';
 
-export default function ReportCard({ title, subtitle, report }) {
+const DISCLAIMER = 'General information only, not medical advice. Talk to your doctor for decisions about your health.';
+
+export default function ReportCard({ title, subtitle, report, type, date }) {
+  const [insights, setInsights] = useState(null);
+  const [insightError, setInsightError] = useState('');
+  const [insightLoading, setInsightLoading] = useState(false);
   const rangeText = report?.range
     ? report.range.from === report.range.to
       ? formatReadableDate(report.range.from)
@@ -44,6 +51,39 @@ export default function ReportCard({ title, subtitle, report }) {
             <dd>{report.count}</dd>
           </div>
         </dl>
+      )}
+      <button
+        type="button"
+        className="btn btn-secondary btn-sm"
+        disabled={insightLoading || !report || report.count === 0}
+        onClick={async () => {
+          setInsightLoading(true);
+          setInsightError('');
+          setInsights(null);
+          try {
+            const response = await api.post('/ai/insights', { type, date });
+            setInsights(response.data);
+          } catch (error) {
+            setInsightError(getErrorMessage(error, 'Insights are unavailable right now. Please try again.'));
+          } finally {
+            setInsightLoading(false);
+          }
+        }}
+      >
+        {insightLoading ? 'Preparing insights…' : 'Get insights'}
+      </button>
+      {insightError && <div className="error-box" role="alert">{insightError}</div>}
+      {insights && (
+        <div className="insight-result" aria-live="polite">
+          {insights.empty ? <p>No readings for this period yet.</p> : (
+            <>
+              <ul>{insights.bullets.map((item, index) => <li key={index}>{item}</li>)}</ul>
+              {insights.tip && <p><strong>Lifestyle tip:</strong> {insights.tip}</p>}
+              {insights.emergency && <p className="insight-emergency" role="alert">{insights.emergencyLine}</p>}
+              <p className="ai-disclaimer">{DISCLAIMER}</p>
+            </>
+          )}
+        </div>
       )}
     </article>
   );

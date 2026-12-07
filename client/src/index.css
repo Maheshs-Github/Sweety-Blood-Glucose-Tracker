@@ -183,7 +183,7 @@ a:hover {
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: minmax(300px, 340px) minmax(290px, 360px) 1fr;
   gap: 1.25rem;
   align-items: start;
 }
@@ -202,6 +202,17 @@ a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.learn-panel h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+.question-list { display: grid; gap: 0.45rem; margin-top: 1rem; }
+.question-button { text-align: left; white-space: normal; }
+.learn-panel textarea { font: inherit; padding: 0.55rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 8px; resize: vertical; }
+.ai-answer { margin-top: 1rem; padding: 0.85rem; border-radius: 8px; background: #f0fdfa; }
+.ai-answer p { margin: 0; }
+.ai-answer .ai-disclaimer, .ai-disclaimer { margin-top: 0.7rem; color: var(--muted); font-size: 0.78rem; }
+.insight-result { margin-top: 0.9rem; padding: 0.8rem; border-radius: 8px; background: #f0fdfa; font-size: 0.9rem; }
+.insight-result ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+.insight-emergency { color: var(--danger); font-weight: 600; }
 
 .auth-page {
   min-height: 100vh;

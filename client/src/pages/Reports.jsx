@@ -80,16 +80,22 @@ export default function Reports() {
               title="Daily"
               subtitle="Selected day"
               report={daily}
+              type="daily"
+              date={selectedDate}
             />
             <ReportCard
               title="Month-to-date"
               subtitle="1st of month through selected day"
               report={monthToDate}
+              type="month-to-date"
+              date={selectedDate}
             />
             <ReportCard
               title="Monthly"
               subtitle="Full previous calendar month"
               report={monthly}
+              type="monthly"
+              date={selectedDate}
             />
           </div>
 

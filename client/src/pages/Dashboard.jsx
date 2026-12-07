@@ -3,6 +3,7 @@ import api, { getErrorMessage } from '../api/client';
 import { getTodayDateString } from '../utils/dates';
 import ReadingForm from '../components/ReadingForm';
 import ReadingList from '../components/ReadingList';
+import LearnPanel from '../components/LearnPanel';
 
 export default function Dashboard() {
   const today = getTodayDateString();
@@ -88,6 +89,8 @@ export default function Dashboard() {
           onSaved={handleSaved}
           onCancelEdit={() => setEditingReading(null)}
         />
+
+        <LearnPanel />
 
         <ReadingList
           readings={readings}
