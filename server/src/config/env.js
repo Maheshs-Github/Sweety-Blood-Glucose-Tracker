@@ -20,6 +20,9 @@ const env = {
   RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL
     ? process.env.RESEND_FROM_EMAIL.trim()
     : '',
+  AI_PROVIDER: (process.env.AI_PROVIDER || 'gemini').trim().toLowerCase(),
+  AI_API_KEY: process.env.AI_API_KEY ? process.env.AI_API_KEY.trim() : '',
+  AI_MODEL: process.env.AI_MODEL || ((process.env.AI_PROVIDER || 'gemini').trim().toLowerCase() === 'groq' ? 'qwen/qwen3.8-27b' : 'gemini-3.5-flash-lite'),
 };
 
 if (Boolean(env.UPSTASH_REDIS_REST_URL) !== Boolean(env.UPSTASH_REDIS_REST_TOKEN)) {

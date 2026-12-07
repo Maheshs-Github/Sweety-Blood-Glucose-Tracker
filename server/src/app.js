@@ -5,6 +5,7 @@ const redis = require('./config/redis');
 const authRoutes = require('./routes/auth.routes');
 const readingsRoutes = require('./routes/readings.routes');
 const reportsRoutes = require('./routes/reports.routes');
+const aiRoutes = require('./routes/ai.routes');
 const errorHandler = require('./middleware/errorHandler');
 const AppError = require('./utils/AppError');
 
@@ -43,6 +44,7 @@ app.get('/api/health/redis', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/readings', readingsRoutes);
 app.use('/api/reports', reportsRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.use((req, res, next) => {
   next(new AppError('Route not found.', 404));

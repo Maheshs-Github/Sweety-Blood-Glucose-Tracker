@@ -6,6 +6,8 @@ const {
   getPreviousMonthRange,
 } = require('../utils/dates');
 const { formatReading } = require('./readings.service');
+const { SLOT_LABELS } = require('../constants/slots');
+const targets = require('../config/glucoseTargets');
 const {
   buildReportCacheKey,
   getCachedReportWithStatus,
@@ -140,9 +142,45 @@ async function buildRangeReport(userId, range, includeReadings) {
   };
 }
 
+async function getInsightsFacts(userId, type, dateString) {
+  const report = type === 'daily'
+    ? await getDailyReport(userId, dateString)
+    : type === 'month-to-date'
+      ? await getMonthToDateReport(userId, dateString)
+      : await getMonthlyReport(userId, dateString);
+  if (!report.count) return { ...report, belowTarget: 0, aboveTarget: 0, highestAverageSlot: null, veryLow: false, veryHigh: false };
+
+  const range = report.range;
+  const rows = await prisma.reading.findMany({
+    where: { userId, date: { gte: toUtcDate(range.from), lte: toUtcDate(range.to) } },
+    select: { slot: true, value: true },
+  });
+  const slots = new Map();
+  let belowTarget = 0;
+  let aboveTarget = 0;
+  for (const reading of rows) {
+    const current = slots.get(reading.slot) || { sum: 0, count: 0 };
+    current.sum += reading.value;
+    current.count += 1;
+    slots.set(reading.slot, current);
+    if (reading.value < targets.FASTING_LOW) belowTarget += 1;
+    const highLimit = reading.slot === 'MORNING_FASTING' ? targets.FASTING_HIGH : targets.AFTER_MEAL_HIGH;
+    if (reading.value > highLimit) aboveTarget += 1;
+  }
+  const highest = [...slots.entries()].sort((a, b) => b[1].sum / b[1].count - a[1].sum / a[1].count)[0];
+  return {
+    range, count: report.count, highest: report.highest, lowest: report.lowest, average: report.average,
+    belowTarget, aboveTarget,
+    highestAverageSlot: highest ? SLOT_LABELS[highest[0]] : null,
+    veryLow: report.lowest < targets.VERY_LOW,
+    veryHigh: report.highest > targets.VERY_HIGH,
+  };
+}
+
 module.exports = {
   getDailyReport,
   getMonthToDateReport,
   getMonthlyReport,
+  getInsightsFacts,
 };
 
