@@ -12,12 +12,19 @@ The app is deployed and available at the links above. The API runs on a free Ren
 
 **Demo login:** `demo@sweety.com` / `Demo@1234` (synthetic sample readings only).
 
-## Screenshots and demo video
+## Screenshots
 
-<!-- TODO: add screenshots to docs/screenshots/ and a demo video link, then replace this comment. -->
-Screenshots and a short screen recording are in `docs/screenshots/` (add files and links here before submitting).
+| Dashboard | AI helper |
+| --- | --- |
+| ![Dashboard](docs/screenshots/01-dashboard.png) | ![AI helper](docs/screenshots/02-ai-helper.png) |
 
-> **Sample data:** `npm run seed` creates the demo user above with synthetic readings. These are not real medical measurements. The seed script replaces those specific seeded accounts when rerun; use a development database, not a database containing real patient records.
+| All readings (paginated) | Reports |
+| --- | --- |
+| ![All readings](docs/screenshots/03-all-readings.png) | ![Reports](docs/screenshots/04-reports.png) |
+
+![Monthly trend chart](docs/screenshots/05-monthly-trend-chart.png)
+
+Demo video: _add link here before submitting._
 
 ## Features
 
