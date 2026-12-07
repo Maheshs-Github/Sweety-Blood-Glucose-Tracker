@@ -8,9 +8,23 @@ Sweety is a full-stack glucose tracking app for recording up to four readings pe
 - **API:** [https://sweety-blood-glucose-tracker-b6cb.onrender.com](https://sweety-blood-glucose-tracker-b6cb.onrender.com)
 - **API health check:** [https://sweety-blood-glucose-tracker-b6cb.onrender.com/api/health](https://sweety-blood-glucose-tracker-b6cb.onrender.com/api/health)
 
-The app is deployed and available at the links above. This repository currently does not include screenshots or a demo video.
+The app is deployed and available at the links above. The API runs on a free Render plan, so the first request after idle time can take up to a minute while it wakes up (open the health check link first).
 
-> **Sample data:** `npm run seed` creates development accounts and synthetic readings. These are not real medical measurements. The seed script replaces those specific seeded accounts when rerun; use a development database, not a database containing real patient records.
+**Demo login:** `demo@sweety.com` / `Demo@1234` (synthetic sample readings only).
+
+## Screenshots
+
+| Dashboard | AI helper |
+| --- | --- |
+| ![Dashboard](docs/screenshots/01-dashboard.png) | ![AI helper](docs/screenshots/02-ai-helper.png) |
+
+| All readings (paginated) | Reports |
+| --- | --- |
+| ![All readings](docs/screenshots/03-all-readings.png) | ![Reports](docs/screenshots/04-reports.png) |
+
+![Monthly trend chart](docs/screenshots/05-monthly-trend-chart.png)
+
+Demo video: _add link here before submitting._
 
 ## Features
 
@@ -44,7 +58,7 @@ Open two terminals from the repository root.
 
 ```powershell
 cd server
-Copy-Item .env.example .env
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 npm install
 ```
 
@@ -72,7 +86,7 @@ In another terminal, from the repository root:
 
 ```powershell
 cd client
-Copy-Item .env.example .env
+cp .env.example .env   # Windows PowerShell: Copy-Item .env.example .env
 npm install
 npm run dev
 ```
@@ -113,7 +127,7 @@ cd server
 npm test
 ```
 
-The server tests use the database configured by `DATABASE_URL` and clear test tables. Use a dedicated test database, not production or personal data. Some external integrations (live AI providers, Redis scheduling, and email delivery) are not exercised by the automated tests.
+The server tests delete all users and readings, so they run only against a separate database. Set `TEST_DATABASE_URL` in `server/.env` to an empty database (for example a second Neon branch, with migrations applied via `DATABASE_URL=<that url> npx prisma migrate deploy`). The tests refuse to run if it is missing or equal to `DATABASE_URL`. Some external integrations (live AI providers, Redis scheduling, and email delivery) are not exercised by the automated tests.
 
 ## API overview
 
@@ -195,6 +209,15 @@ This command may send real emails to users in the configured database who have f
 - Reference glucose ranges used by the optional AI are general assumptions and are not personalized medical targets.
 - AI, Redis, and email features depend on external services and credentials; the core tracker works without them.
 - Docker and doctor/patient sharing are not included.
+
+## What I would improve with more time
+
+- Per-user time zones instead of the server's date, and a date picker that respects them.
+- Refresh tokens and httpOnly cookies instead of a long-lived token in local storage.
+- Docker Compose for PostgreSQL and the app, plus a CI pipeline running lint and tests.
+- A doctor role so a clinician can view assigned patients' reports.
+- Personalised target ranges per user instead of general reference ranges.
+- More end-to-end tests (browser level) and error monitoring.
 
 ## License
 

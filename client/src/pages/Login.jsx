@@ -43,8 +43,8 @@ export default function Login() {
   }
 
   function fillDemo() {
-    setEmail('maheshmane9075@gmail.com');
-    setPassword('MaheshM1@');
+    setEmail('demo@sweety.com');
+    setPassword('Demo@1234');
     setError('');
   }
 
@@ -94,7 +94,7 @@ export default function Login() {
         </form>
 
         <div className="demo-tip">
-          <span>Demo user: maheshmane9075@gmail.com / MaheshM1@</span>
+          <span>Demo user: demo@sweety.com / Demo@1234</span>
           <button type="button" className="link-btn" onClick={fillDemo}>
             Fill demo
           </button>
