@@ -401,7 +401,7 @@ npm run dev
 | Date | Symptom | Cause | Fix |
 |---|---|---|---|
 | 2026-12-06 | `new PrismaClient()` throws `A driver adapter is required to connect to your database` | Prisma `7.10.1` removed the built-in Rust query engine and moved `datasource.url` out of `schema.prisma` into `prisma.config.ts` | Adapted `schema.prisma` (omitted `url`), kept `prisma.config.ts` for CLI/migrations, and noted `@prisma/adapter-pg` + `pg` for Phase 2 |
-| 2026-12-07 | Backend and client tests could not complete in the workspace | Neon test database was unreachable; Vitest could not start its worker within its timeout | AI endpoint tests mock report facts and provider calls to avoid external services; rerun full suites when Neon and the local test worker are available |
+| 2026-12-07 | Initial sandboxed test runs could not complete | Local test sockets were restricted, and the configured Neon test database was unreachable | With required worker/socket access, focused AI tests (4/4) and client tests (4/4) passed; rerun the full backend suite when Neon is reachable |
 
 ## 10. Decisions and assumptions (these also go into README Notes)
 
