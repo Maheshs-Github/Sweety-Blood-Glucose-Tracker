@@ -1,28 +1,197 @@
-# Upstash Redis (backend)
+﻿# Sweety — Blood Glucose Tracker
 
-## AI Helper
+Sweety is a full-stack glucose tracking app for recording up to four readings per day and reviewing daily and monthly trends. It includes account registration and login, reading management, reports with charts, an optional AI education helper, optional Redis-backed caching and rate limiting, and an optional daily reminder worker.
 
-The optional AI Helper answers short glucose, diabetes, food, and lifestyle questions and can summarize report aggregates. It sends only counts, glucose summary values, target counts, and the slot with the highest average to the model; it never sends a user's name or email. Without `AI_API_KEY`, the app remains usable and insight requests fall back to a rule-based summary.
+> **Sample data:** `npm run seed` creates development accounts and synthetic readings. These are not real medical measurements. The seed script replaces those specific seeded accounts when rerun; use a development database, not a database containing real patient records.
 
-For the default provider, create a free API key in [Google AI Studio](https://aistudio.google.com/app/apikey). Set `AI_PROVIDER=gemini`, `AI_API_KEY`, and `AI_MODEL=gemini-3.5-flash-lite` in `server/.env`. The alternative is `AI_PROVIDER=groq`, a Groq API key, and `AI_MODEL=qwen/qwen3.8-27b` (also the Groq default). Keep keys only in the server environment. Free tiers have changing request and token limits, so availability can pause when a provider's quota is reached; the app shows a fallback for report insights.
+## Features
 
-The helper provides general education, not medical advice. It does not diagnose or give medicine, insulin, dose, or treatment-change instructions; those questions should go to a doctor. General range assumptions (fasting 80–130 mg/dl, after meals below 180 mg/dl) are not personalized. Very low/high readings surface an emergency reminder. AI requests are limited to 10 per user per minute, and provider calls time out after 15 seconds.
+- Register, log in, and access only your own readings.
+- Create, edit, delete, and paginate glucose readings.
+- Record one reading in each of four daily slots: morning fasting, after breakfast, after lunch, and after dinner.
+- Validate values (40–600 mg/dL, whole numbers) and dates (today or earlier).
+- View daily, month-to-date, and previous-month reports with count, high, low, average, and charts.
+- Ask the optional AI Helper general glucose and lifestyle questions and request report summaries.
+- Optionally cache reports and rate-limit authentication requests with Upstash Redis.
+- Optionally send daily reminder emails using BullMQ, Redis, and Resend.
 
-## Notes
+## Tech stack
 
-- Reference glucose ranges are general assumptions: fasting about 80–130 mg/dl and after-meal below about 180 mg/dl. They are not personalized medical targets.
+- Client: React 19, Vite, React Router, Axios, Recharts, plain CSS
+- API: Node.js, Express 5, Zod, JWT, bcryptjs
+- Database: PostgreSQL with Prisma 7 and the PostgreSQL driver adapter
+- Optional services: Upstash Redis, BullMQ/ioredis, Resend, Gemini or Groq
 
-The server can connect to Upstash Redis over its REST API for caching and rate limiting. Create a Redis database in the [Upstash Console](https://console.upstash.com/), then copy its **HTTPS REST URL** and **REST token** from the database details. Add both to `server/.env`:
+## Requirements
 
-```env
-UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
-UPSTASH_REDIS_REST_TOKEN=your-token
+- Node.js 20 or newer and npm
+- PostgreSQL database (a hosted PostgreSQL URL such as Neon works)
+- Optional service credentials only for the related features (Redis, Resend, or AI)
+
+## Setup
+
+Open two terminals from the repository root.
+
+### 1. Configure the server
+
+```powershell
+cd server
+Copy-Item .env.example .env
+npm install
 ```
 
-Keep the token in the backend environment only; do not put it in the client app or commit it. Both values are required together. Redis remains optional when neither is set. After starting the server, check `http://localhost:5000/api/health/redis`: `200 {"status":"ok"}` means the connection works; `503` means the credentials are missing or Redis could not be reached. The existing `/api/health` checks only that the API is running.
+Edit `server/.env` and set at least:
 
-## Daily reminder emails
+```env
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require
+JWT_SECRET=replace-with-a-long-random-secret
+```
 
-The BullMQ reminder worker sends daily reading reminders through Resend using a React email component. Set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` in `server/.env`; the sender address must be permitted by your Resend account (verify your sending domain for normal delivery).
+The sample values in `.env.example` are placeholders. Do not commit `.env` or put secrets in the client environment. `CLIENT_URL` defaults to `http://localhost:5173` and `PORT` defaults to `5000`.
 
-BullMQ can use Upstash too, but it connects through Redis TCP/TLS rather than the REST API. Set `REDIS_URL` using the Redis connection URL shown in the Upstash database details, typically in the form `rediss://default:<password>@<endpoint>:6379`. The REST URL and token above remain for the app's cache and rate limiter; they do not provide this TCP connection string.
+Apply the database migration and optionally load sample data:
+
+```powershell
+npx prisma migrate deploy
+npm run seed
+```
+
+`npm run seed` creates synthetic data for development and prints the login credentials. It deletes and recreates only the seed accounts described in `server/prisma/seed.js`, preserving unrelated users. Run it only against a development database.
+
+### 2. Configure and run the client
+
+In another terminal, from the repository root:
+
+```powershell
+cd client
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+The client uses `VITE_API_URL=http://localhost:5000/api` by default. Open the local URL printed by Vite (normally `http://localhost:5173`).
+
+### 3. Start the API
+
+In the server terminal:
+
+```powershell
+npm run dev
+```
+
+The API listens on `http://localhost:5000`. Check `http://localhost:5000/api/health` for `{"status":"ok"}`.
+
+For a production-style client build:
+
+```powershell
+cd client
+npm run build
+npm run preview
+```
+
+## Tests
+
+Run the client tests:
+
+```powershell
+cd client
+npm test
+```
+
+Run the server tests:
+
+```powershell
+cd server
+npm test
+```
+
+The server tests use the database configured by `DATABASE_URL` and clear test tables. Use a dedicated test database, not production or personal data. Some external integrations (live AI providers, Redis scheduling, and email delivery) are not exercised by the automated tests.
+
+## API overview
+
+All routes use the `/api` prefix. Reading, report, and AI routes require `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | API health check |
+| `GET` | `/api/health/redis` | Optional Redis connectivity check |
+| `POST` | `/api/auth/register` | Register `{ name, email, password }` |
+| `POST` | `/api/auth/login` | Log in `{ email, password }` |
+| `GET` | `/api/auth/me` | Get the current user |
+| `POST` | `/api/readings` | Create a reading `{ date, slot, value }` |
+| `GET` | `/api/readings` | List readings; supports `date`, `page`, and `limit` query parameters |
+| `GET` | `/api/readings/:id` | Get one reading |
+| `PUT` | `/api/readings/:id` | Update a reading |
+| `DELETE` | `/api/readings/:id` | Delete a reading |
+| `GET` | `/api/reports/daily?date=YYYY-MM-DD` | Daily report |
+| `GET` | `/api/reports/month-to-date?date=YYYY-MM-DD` | Month-to-date report |
+| `GET` | `/api/reports/monthly?date=YYYY-MM-DD` | Full previous month report |
+| `POST` | `/api/ai/ask` | Ask a general question `{ question }` (up to 300 characters) |
+| `POST` | `/api/ai/insights` | Get report insights `{ type, date }` |
+
+Reading `slot` values are `MORNING_FASTING`, `AFTER_BREAKFAST`, `AFTER_LUNCH`, and `AFTER_DINNER`. List pagination defaults to page 1 and 20 items per page, with a maximum page size of 100. Monthly reports cover the entire month before the selected date's month. Report endpoints default to the server's current date when `date` is omitted.
+
+## Environment variables
+
+### Server (`server/.env`)
+
+| Variable | Required | Purpose |
+|---|---:|---|
+| `PORT` | No | API port; defaults to `5000` |
+| `DATABASE_URL` | Yes | PostgreSQL connection URL |
+| `JWT_SECRET` | Yes | Secret used to sign authentication tokens |
+| `CLIENT_URL` | No | Allowed frontend origin(s), comma-separated; defaults to `http://localhost:5173` |
+| `UPSTASH_REDIS_REST_URL` | No | Upstash REST URL for report cache and auth rate limiting |
+| `UPSTASH_REDIS_REST_TOKEN` | No | Matching Upstash REST token; configure together with the URL |
+| `REDIS_URL` | No | Redis TCP/TLS URL for the BullMQ reminder worker |
+| `RESEND_API_KEY` | No | Resend key for reminder emails |
+| `RESEND_FROM_EMAIL` | No | Verified sender address for reminder emails |
+| `AI_PROVIDER` | No | `gemini` (default) or `groq` |
+| `AI_API_KEY` | No | Provider key; without it, AI answers are unavailable and report insights use a fallback |
+| `AI_MODEL` | No | Model name; defaults depend on provider |
+
+### Client (`client/.env`)
+
+| Variable | Required | Purpose |
+|---|---:|---|
+| `VITE_API_URL` | No | API base URL; defaults to `http://localhost:5000/api` |
+
+## Optional integrations
+
+### AI Helper
+
+Set `AI_PROVIDER=gemini` and `AI_API_KEY` in `server/.env` to enable Gemini. To use Groq, set `AI_PROVIDER=groq` and use a Groq API key. The default model names are `gemini-3.5-flash-lite` and `qwen/qwen3.8-27b`, respectively. Keep provider keys on the server only.
+
+The helper provides general education, not diagnosis or personalized treatment advice. It does not recommend medication, insulin, dosage, or treatment changes. Its general glucose reference ranges are assumptions, not personalized targets. For symptoms or urgent concerns, follow medical guidance and contact a clinician.
+
+### Redis report cache and auth rate limiting
+
+Set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to enable the optional Upstash REST integration. If neither is set, the app continues without it. The API has a Redis health check at `/api/health/redis`.
+
+### Daily email reminders
+
+Set `REDIS_URL`, `RESEND_API_KEY`, and `RESEND_FROM_EMAIL` to run the daily BullMQ reminder worker and send email. The sender address must be permitted by your Resend account. The worker starts when the API starts and a Redis TCP/TLS URL is configured. To run the reminder check once manually:
+
+```powershell
+cd server
+npm run reminders:check
+```
+
+This command may send real emails to users in the configured database who have fewer than four readings today. Use a development database when trying it.
+
+## Screenshots
+
+Add application screenshots or a short screen recording here before submission.
+
+## Notes and limitations
+
+- “Today” is based on the server's date; date/time-zone behavior is not configured per user.
+- Monthly means the full calendar month before the selected date's month.
+- Readings must be whole numbers from 40 through 600 mg/dL, with at most one reading per slot and four readings per day.
+- Reference glucose ranges used by the optional AI are general assumptions and are not personalized medical targets.
+- AI, Redis, and email features depend on external services and credentials; the core tracker works without them.
+- Docker and doctor/patient sharing are not included.
+
+## License
+
+No license has been specified yet. Add a `LICENSE` file before granting reuse rights.
