@@ -3,6 +3,7 @@ import api, { getErrorMessage } from '../api/client';
 import { formatReadableDate, getTodayDateString } from '../utils/dates';
 import ReportCard from '../components/ReportCard';
 import GlucoseChart from '../components/GlucoseChart';
+import { getRangeTone } from '../utils/readingTone';
 
 export default function Reports() {
   const today = getTodayDateString();
@@ -129,15 +130,19 @@ export default function Reports() {
               </div>
             ) : (
               <ul className="reading-list">
-                {daily.readings.map((reading) => (
-                  <li key={reading.id} className="reading-item">
-                    <span className="reading-slot">{reading.slotLabel}</span>
-                    <div className="reading-value-row">
-                      <strong className="reading-value">{reading.value}</strong>
-                      <span className="unit">mg/dl</span>
-                    </div>
-                  </li>
-                ))}
+                {daily.readings.map((reading) => {
+                  const tone = getRangeTone(reading.value);
+                  return (
+                    <li key={reading.id} className="reading-item">
+                      <span className="reading-slot">{reading.slotLabel}</span>
+                      <div className="reading-value-row">
+                        <strong className="reading-value">{reading.value}</strong>
+                        <span className="unit">mg/dl</span>
+                        <span className={tone.className}>{tone.label}</span>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>

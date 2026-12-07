@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatReadableDate } from '../utils/dates';
 import api, { getErrorMessage } from '../api/client';
 
@@ -8,6 +8,19 @@ export default function ReportCard({ title, subtitle, report, type, date }) {
   const [insights, setInsights] = useState(null);
   const [insightError, setInsightError] = useState('');
   const [insightLoading, setInsightLoading] = useState(false);
+  const closeInsights = () => setInsights(null);
+
+  useEffect(() => {
+    if (!insights) return undefined;
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') closeInsights();
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [insights]);
+
   const rangeText = report?.range
     ? report.range.from === report.range.to
       ? formatReadableDate(report.range.from)
@@ -74,15 +87,30 @@ export default function ReportCard({ title, subtitle, report, type, date }) {
       </button>
       {insightError && <div className="error-box" role="alert">{insightError}</div>}
       {insights && (
-        <div className="insight-result" aria-live="polite">
-          {insights.empty ? <p>No readings for this period yet.</p> : (
-            <>
-              <ul>{insights.bullets.map((item, index) => <li key={index}>{item}</li>)}</ul>
-              {insights.tip && <p><strong>Lifestyle tip:</strong> {insights.tip}</p>}
-              {insights.emergency && <p className="insight-emergency" role="alert">{insights.emergencyLine}</p>}
-              <p className="ai-disclaimer">{DISCLAIMER}</p>
-            </>
-          )}
+        <div className="insight-dialog-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeInsights();
+        }}>
+          <section className="insight-dialog" role="dialog" aria-modal="true" aria-labelledby={`insight-title-${type}`}>
+            <div className="insight-dialog-header">
+              <div>
+                <p className="insight-eyebrow">Glucose report</p>
+                <h2 id={`insight-title-${type}`}>Your {title.toLowerCase()} insights</h2>
+              </div>
+              <button type="button" className="insight-close" autoFocus onClick={closeInsights} aria-label="Close insights">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div className="insight-result" aria-live="polite">
+              {insights.empty ? <p>No readings for this period yet.</p> : (
+                <>
+                  <ul>{insights.bullets.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                  {insights.tip && <p><strong>Lifestyle tip:</strong> {insights.tip}</p>}
+                  {insights.emergency && <p className="insight-emergency" role="alert">{insights.emergencyLine}</p>}
+                  <p className="ai-disclaimer">{DISCLAIMER}</p>
+                </>
+              )}
+            </div>
+          </section>
         </div>
       )}
     </article>

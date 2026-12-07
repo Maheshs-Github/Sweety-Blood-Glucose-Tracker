@@ -1,0 +1,170 @@
+/*
+  Short motion for entrances, presses, errors, and loading.
+  Nothing here changes layout size, so cards do not jump while animating.
+  Users who ask the OS to reduce motion get almost no animation.
+*/
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes error-in {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+
+  25% {
+    opacity: 1;
+    transform: translateX(-3px);
+  }
+
+  50% {
+    transform: translateX(3px);
+  }
+
+  75% {
+    transform: translateX(-2px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes number-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.page-container,
+.auth-card {
+  animation: page-in 280ms var(--ease);
+}
+
+.btn {
+  transition:
+    background-color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    transform 150ms var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.reading-item,
+.report-card,
+.stat-box {
+  transition:
+    transform var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    border-color var(--duration) var(--ease),
+    background-color var(--duration) var(--ease);
+}
+
+.reading-item:hover,
+.report-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.reading-item:has(.badge-low):hover {
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--low-text);
+}
+
+.reading-item:has(.badge-normal):hover {
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--ok-text);
+}
+
+.reading-item:has(.badge-high):hover {
+  box-shadow: var(--shadow-md), inset 3px 0 0 var(--high-text);
+}
+
+.toggle-btn {
+  transition:
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.nav-link {
+  transition:
+    background-color var(--duration) var(--ease),
+    color var(--duration) var(--ease);
+}
+
+.error-box {
+  animation: error-in 320ms var(--ease);
+}
+
+.stat-box dd {
+  animation: number-in 320ms var(--ease);
+}
+
+.spinner {
+  animation: spin 700ms linear infinite;
+}
+
+.skeleton-card {
+  animation: skeleton-shimmer 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .reading-item:hover,
+  .report-card:hover {
+    transform: none;
+  }
+}

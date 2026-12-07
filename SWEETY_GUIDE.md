@@ -69,9 +69,9 @@ Build **Sweety**: a diabetes patient records up to **4 glucose readings per day*
 
 ## 2. Current status (UPDATE THIS EVERY SESSION)
 
-- **Last updated:** 2026-12-07 (Bonus 8 AI Helper implementation)
-- **Current phase:** Bonus 8 AI Helper implemented; final review and local commits complete, full server suite awaits reachable Neon test DB
-- **Next action:** Set a personal `AI_API_KEY` in `server/.env` to try live answers; complete Phase 8 screenshots/recording when ready.
+- **Last updated:** 2026-12-07 (client UI polish)
+- **Current phase:** Client visual design complete, including animation and reduced-motion styling
+- **Next action:** Continue Phase 8 submission tasks: screenshots/recording and final README review.
 - **Known blockers:** none
 - **Last AI used:** Antigravity (Gemini)
 
@@ -421,12 +421,15 @@ npm run dev
 - 2026-12-07: BullMQ reminder scheduling uses a separate Redis TCP/TLS `REDIS_URL` via ioredis, not the Upstash REST client. It schedules a daily 8 PM job; the worker checks users against the four-readings target and sends reminders through Resend. The one-off `npm run reminders:check` uses the same job logic. Automated tests cover selection/logging; live Redis scheduling and email delivery require external credentials.
 - 2026-12-07: Bonus 8 uses Google Gemini 3.5 Flash-Lite by default and Groq `qwen/qwen3.8-27b` as the alternate provider, selected through `AI_PROVIDER`, `AI_API_KEY`, and `AI_MODEL`. `server/src/services/reports.service.js` owns all report range and glucose fact calculations; `ai.service.js` sends only count, highest, lowest, average, above/below target counts, and highest-average slot. Per-user request limiting is in memory (10/minute), provider requests time out after 15 seconds, and exact preset question answers are cached in memory. The optional AI has a no-key message and insight fallback.
 - 2026-12-07: Glucose reference assumptions are centralized in `server/src/config/glucoseTargets.js`: fasting 80–130 mg/dl, after-meal upper reference below 180 mg/dl, very low below 70, very high above 300. These values are general assumptions and not personalized clinical targets.
+- 2026-12-07: UI polish uses plain CSS tokens and component styles, with teal health-app colours, responsive layouts, visible keyboard focus, readable glucose status badges, and reduced-motion-aware transitions/animations. No runtime dependency or application behavior was changed for this work.
 - Assumption: "today" is the server's date; documented in README.
 - Assumption: Monthly report = whole previous month relative to the selected date.
 - Assumption: values must be integers (no decimals).
 - Idea for "improve with more time": refresh tokens, input sanitization, better timezone handling per user, CI pipeline.
 
 ## 11. Session log (append one line per session)
+
+- 2026-12-07 (Codex): completed the client UI polish sequence: design tokens/base layout, auth pages, dashboard/reading form, reports page, and animations/reduced-motion. Verified the client tests, production build, and Vite startup; no validation or flow logic was changed. The final animation/docs changes remain uncommitted because the workspace policy denied writing `.git/index.lock`.
 
 - 2026-12-07 (Codex): reviewed and documented existing Bonus 6 BullMQ flow in `SWEETY_GUIDE.md`: startup conditions, Redis TCP connection, daily scheduler, reminder selection and Resend delivery, one-off command, test scope, environment variables, and graceful shutdown. Implementation is in `server/src/jobs/{reminder.queue.js,reminderCheck.js}` with tests in `server/tests/reminders.test.js`.
 - 2026-12-07 (Codex): implemented Bonus 8 AI Helper: protected ask/insights endpoints, Gemini/Groq REST provider calls, 15-second timeout, 10/user/minute memory limit, preset cache, report aggregate facts/fallback, low/high emergency reminders, glucose education panel, report insight buttons, README setup/safety notes, and mocked AI tests. Focused AI tests (4/4), client tests (4/4), and client production build passed. The full server suite could not connect to Neon; no live provider key was used.
